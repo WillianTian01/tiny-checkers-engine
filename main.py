@@ -18,10 +18,10 @@ def nm(s):return F[(s&3)*2+((s>>2)&1)]+str((s>>2)+1)
 def ev():
  t=p=0;b=B;w=W
  while b:
-  x=b&-b;a=x.bit_length()-1;b^=x;k=(K>>a)&1;t+=130 if k else 100;p+=PK[a] if k else PM[a]
+  x=b&-b;a=x.bit_length()-1;b^=x;k=(K>>a)&1;t+=150 if k else 100;p+=PK[a] if k else PM[a]
  while w:
-  x=w&-w;a=x.bit_length()-1;w^=x;k=(K>>a)&1;t-=130 if k else 100;p-=PK[31-a] if k else PM[31-a]
- n=(B|W).bit_count();s=t+p+t*(24-n)//96
+  x=w&-w;a=x.bit_length()-1;w^=x;k=(K>>a)&1;t-=150 if k else 100;p-=PK[31-a] if k else PM[31-a]
+ n=(B|W).bit_count();s=t+p+t*(24-n)//64
  return s if D==0 else -s
 def dl(g):return(0,3) if g else((0,1) if D==0 else(2,3))
 def jp(s,a,g,f,l,o,t,c,C,O,p):
