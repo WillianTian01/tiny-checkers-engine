@@ -1,125 +1,2 @@
-import json,os,sys,urllib.request as R
-U=os.environ.get("MAKEFUN_ENV_URL");F="abcdefgh"
-def post(p,b):
- try:
-  with R.urlopen(U+p,json.dumps(b).encode()) as r:return json.load(r)
- except Exception as x:sys.exit(f"{p}:{x}")
-X=(1,1,-1,-1);Z=(-1,1,-1,1);S=[]
-for a in range(32):
- r=a>>2;f=(a&3)*2+(r&1)
- for d in range(4):
-  r1=r+X[d];f1=f+Z[d]
-  S.append(r1*4+(f1>>1) if 0<=r1<8 and 0<=f1<8 else -1)
-J=[S[S[a*4+d]*4+d] if S[a*4+d]>=0 else -1 for a in range(32) for d in range(4)]
-PM=(-1,8,4,8,0,0,0,-1,1,5,5,2,4,7,7,3,6,10,10,7,11,14,14,10,15,16,16,16,0,0,0,-1)
-PK=(-6,0,3,-3,0,6,3,-3,0,6,9,3,6,12,9,3,3,9,12,6,3,9,6,0,-3,3,6,0,-3,3,0,-6)
-B=W=K=D=Q=0;TT={};ND=[0];AB=[0,0];KL=[[0,0] for _ in range(64)];HS={}
-def nm(s):return F[(s&3)*2+((s>>2)&1)]+str((s>>2)+1)
-def ev():
- t=p=0;b=B;w=W
- while b:
-  x=b&-b;a=x.bit_length()-1;b^=x;k=(K>>a)&1;t+=150 if k else 100;p+=PK[a] if k else PM[a]
- while w:
-  x=w&-w;a=x.bit_length()-1;w^=x;k=(K>>a)&1;t-=150 if k else 100;p-=PK[31-a] if k else PM[31-a]
- n=(B|W).bit_count();s=t+p+t*(24-n)//64
- return s if D==0 else -s
-def dl(g):return(0,3) if g else((0,1) if D==0 else(2,3))
-def jp(s,a,g,f,l,o,t,c,C,O,p):
- y=0
- for d in range(f,l+1):
-  n=J[a*4+d]
-  if n<0 or(o>>n)&1:continue
-  m=S[a*4+d]
-  if not(t>>m)&1:continue
-  y=1;v=c|(1<<m);q=p+nm(n) if p is not None else None
-  if not g and(C>>n)&1:O.append((s|(n<<5)|(1<<10),v,q))
-  else:jp(s,n,g,f,l,o&~(1<<m),t&~(1<<m),v,C,O,q)
- if not y and c:O.append((s|(a<<5),c,p))
-def gen(pth):
- q=(B,W)[D];h=(W,B)[D];o=B|W;C=0xF0000000 if D==0 else 15;O=[];m=q
- while m:
-  x=m&-m;a=x.bit_length()-1;m^=x;g=(K>>a)&1;f,l=dl(g)
-  jp(a,a,g,f,l,o^x,h,0,C,O,nm(a) if pth else None)
- if O:return O if pth else[(a,b) for a,b,_ in O]
- m=q
- while m:
-  x=m&-m;a=x.bit_length()-1;m^=x;g=(K>>a)&1;f,l=dl(g)
-  for d in range(f,l+1):
-   t=S[a*4+d]
-   if t>=0 and not(o>>t)&1:O.append((a|(t<<5)|((1<<10) if not g and(C>>t)&1 else 0),0,nm(a)+nm(t) if pth else None))
- return O if pth else[(a,b) for a,b,_ in O]
-def mk(pk,cp):
- global B,W,K,D,Q
- u=(B,W,K,D,Q);f=pk&31;t=(pk>>5)&31;c=(pk>>10)&1;g=(K>>f)&1
- if D==0:B=(B^(1<<f))|(1<<t);W&=~cp
- else:W=(W^(1<<f))|(1<<t);B&=~cp
- k=K&~cp
- if g:k^=(1<<f)|(1<<t)
- elif c:k|=1<<t
- K=k;Q=0 if cp else Q+1;D^=1
- return u
-def um(u):
- global B,W,K,D,Q;B,W,K,D,Q=u
-def sr(d,al,be,pl):
- ND[0]+=1
- if AB[1] and ND[0]>=AB[1]:AB[0]=1;return 0
- if Q>=40:return 0
- v=gen(0)
- if not v:return -100000+pl
- cp=v[0][1]!=0
- if pl>=128 or(d<=0 and not cp):return ev()
- z=(B,W,K,D,Q);e=TT.get(z);tm=0
- if e and e[0]>=d:
-  s=e[1]
-  if e[2]==1 or(e[2]==2 and s>=be)or(e[2]==3 and s<=al):return s
-  tm=(e[3],e[4])
- def ok(mc):
-  pk,cp=mc
-  if tm and mc==tm:return 6000000
-  if cp:return 5000000+(100*cp.bit_count()+30*(cp&K).bit_count())*10+(1 if(pk>>10)&1 else 0)
-  if(pk>>10)&1:return 4000000
-  if KL[pl][0]==mc:return 3000001
-  if KL[pl][1]==mc:return 3000000
-  return HS.get(mc,0)
- v.sort(key=ok,reverse=True);a0=al;bs=-100001;bm=v[0]
- for mc in v:
-  pk,cp=mc;u=mk(pk,cp);sc=-sr(d-1,-be,-al,pl+1);um(u)
-  if AB[0]:return 0
-  if sc>bs:bs,bm=sc,mc
-  if sc>al:al=sc
-  if al>=be:
-   if cp==0 and not(pk>>10)&1:
-    KL[pl][1]=KL[pl][0];KL[pl][0]=mc;HS[mc]=HS.get(mc,0)+d*d+1
-   break
- fl=3 if bs<=a0 else 2 if bs>=be else 1
- TT[z]=(d,bs,fl,bm[0],bm[1])
- return bs
-def rt():
- HS.clear();KL[:]=[[0,0] for _ in range(64)]
- v=gen(1)
- if len(v)==1:return v[0][2]
- o=[(pk,cp) for pk,cp,pa in v];st={(pk,cp):pa for pk,cp,pa in v};bs=o[0]
- ND[0]=0;AB[1]=20000
- for d in range(1,11):
-  AB[0]=0;al=-100001;sc={}
-  for mc in o:
-   u=mk(*mc);s=-sr(d-1,-100001,-al,1);um(u)
-   if AB[0]:break
-   sc[mc]=s
-   if s>al:al=s
-  if AB[0]:break
-  o.sort(key=sc.__getitem__,reverse=True);bs=o[0]
-  if sc[bs]>=99800:break
- return st[bs]
-def bd_of(pos):
- global B,W,K,D,Q
- a=pos.split();B=W=K=0
- for i,ch in enumerate(a[0]):
-  v="bBwW".find(ch)
-  if v>=0:
-   if v<2:B|=1<<i
-   else:W|=1<<i
-   if v&1:K|=1<<i
- D=0 if a[1]=="b" else 1;Q=int(a[2])
-while(g:=post("/game",{}))["status"]!="done":
- while g["status"]=="your_move":bd_of(g["position"]);g=post("/move",{"game":g["game"],"move":rt()})
+#coding:L1
+import lzma;exec(lzma.decompress('à"S†]\x004›Jg¸R<sØ–Oyïê»dÑ×rå£Íâ¾\r3p0_EdEG®YóòÐn´9HÆâj¤±ÞZá…ðÌöÀdÿðµó“¯©•ºÃö¦ âP¯ñVŽ¶n‘jÅž¨oŽ†\x00›ÿAÎÞEtÉ0½á8\'ÚmùàµBù)¨8,iéÕ\rkúeŸ+å,K$ÙH|oI¨»hN†}<ú´K?¡,²ë\x005ŒÔ%W2—°Ÿv\rê\nÚabÝÑÿ‘·üy0{À~Sä:ñÆnëŒÝpÈ	CÊõ@\raÅgX Üß°š.h¨4kÃò±&\'-G™»Ì0cSD"ý—cbûoï#+æèA-¼xÌ|Y=K…-ú¥›ÈËéñ«Ô•·Ä”Xá#‹eñçú–Ä%£\'?ú:Ym€ÑÂâ×œ³–¸•´›õ50^yÌO‚@s+6ö0®üŽ…À÷°åWÓ9¬T+â/—&Õ¤‰¿ù˜ñ´“ÀXá_aÈ‰èéZ ,çÏJãpÒ¥Ò¿+\x00bTª"R¸€ÏÛ»<; „Ä"I›ã*Bú}3ªùÇt™ÝŠéVŽ_qIR"00nL<]»#Žqà¦šÊ¦³#w(>ÕÅ0™×ãrµ?Ä>mL|3×ünìVR‡¥NsàÖŠ57½ô$}@»¯€ˆçÇ??ýŠOðÂ\'ó‚4.pLâ¶ŸRåtÔÊõ³ôù‰}‰Ýfy˜ÒÄðm„Î…­Ò–5Ç±L\x00É\'­k.Q‰Ë£îÁ/å(ÅKÀ³–HýA§ßØ-äŠ¨Ç§Ñ}p4	¡›ææ4ÚIj½MÔªh+&\r\r" …ûžÆíùiðB„m\'ÍŒ]ëÎþò0yÁýUÉÊÚFš5Ò®ö1`½š^¤§`K ˜8Öóã¹ê·y¸oæ2§ÂÓ¼¿³vvÔ×,Ô]¼7±yý\'+†xBéµ¾ B9™`>Xõ•nt´—ùÝb÷\'CD…£H´|‚_”“KÄ¯òüB¿ÿ\'—‡	°øcˆL!uÒƒ´De^à_²=IÇ¾IT” £Üg/C~­42 PõØX…ŽiW*3¥E;ÄØö\':´Ï"³7‚ÚxÜ"BK©ë\\—i*ÐÁZ`‚òM×QÐ°Ø_1·3¨/]M•6jëPÍ=Í¯Ä_˜Ù¬‡ªñX¼^Ó‹;/K¯¼ìê\nÏª8[Q+ËLÌ0åÌHM¾ïA\x006Ëh˜HÁHLû¿H¯–|	¬þµ§šÈ€ªŒ,¿šÛH.øìÐ™!@ÒI±@¾ý³ë[#êûj£3eÀÊž:Í“gÞma…BÔòïüØ@¾Sª%W¡c¥U¸|—sm˜ÿ+d¢°­z„þ"Žæaü‘Zmè-ô¡ƒ,)—@ÑHsô…r¬»æÃ)âÚÛÇ´±‚Ô*ƒUL´‚Z›%úºª¿½Ú¬Ëî¯|ïÀ[ÓXð¶RKvÀ2]æ6Åb{"ö¸16(,áßÂp‹5“¬j®UQã²2sº?ör±yg‘ØdV±ƒpZ"]è“2lîxM— |e•›%_u"©X@E›\r{0~³!¸\nUng”%²/^ñ¤ß”WíŒ	fCj6P%\x00Eò<v;ÁwË¡£)ì„œ\x00þØE9Ê‘©iô&\'°ý+‡!Ï6Äþió¶¥ì[\nïZsTº‰¼Î¤Q1î+”8äå8úJh¨KÇYáP¬$Œ¨Íq%n\rêûˆý|øã‹v²à·§>µ³ÊÎâ^C¤Rãôýðw±îÞÆÑ½§[>­¦öD=Ñ½f¸÷Þ>éGùÓƒ…&Ø8”""ˆ®1þ›!JrûñFJ“¤ï]E\\¼hXWÞ!&Éü-:)áŒaÀH…ðèNÎˆu¢*#$ìÐË]p‰•`n“dD¦]œEw»?\x00wwÏ\x00§W£•ûß9ŒQgf2jŽ/–üõ$j€.‡æÝdÞ¢Ø"Ô:éœ%t–Øc¯ˆ	—É0m1RcœxŠ7ù*œè*ÊnÁ“ÃéKlK&îJñµ¥Ý[yÔu*©K’þ©§W¯ªzä±9Öô|?½u\n¾cŽÓ"Þ•sçØbêê­¡âÛ>i0ðÒÕàŒ]B~éÕËSœæžØYÕobÛe]¬Û¨Æ{YCB`s¦QÃ¤¬P9[,„ÆOwC-þÖ±ÁPÍˆ_\\ñS$a¸ÎV”eKÞxþZ«h].£VýbO÷áÁH«¢Òtwo¥Þ¸p‹ãQ)s	†Ey¼UÙ±¶ëf\\Ñ²¦’Ï8Ü8Ê-÷D¦ÆU,”/vw+3‘%:~(ŒW„Mž%ŸŸo_u|F‡Ý‰ØØTÞx‘HNÕb[Žø»r’‹|¬ïZÈaÛñ®Á—\x00–É¡¹UÚQ,_@ÒDlýÁ•Í·T¤\rV"³âÕ,6Ã¦|9VpÒ†ð«?0yA¡Qy…BôŸ3w ÚÇûÁÎþ²ÔÕ¿ªmo‹_¬Á¾R]F‰|ÙS‰RŒ–\\á»Ë¥§zWyÐR@/q+ÀH*ø_öo¦Îüœ«½—Á&ç.Ë¤4LC”ÏËžf°ßzñë_E\rqoŸX•yöÑ„KzûáeLÔë±œÃ¯šÝgq˜z¼µ0ªnö\x00ü ™¾ïA]èz Ä¦áã£Þ¤óœÞ±Š@÷\\™-^ps5Aö¥ö±E|¸Öx)è7G|Å¿DkZ:˜š¼ž0ØZF¨±&mØý¡ôuÍ¡Ÿi4é„[¬²M$¥öÇeCåÞÂVký„PW(Cë5ÜÙü‡µ8¬X¾Ž…æO›‚a8a¢æml<ã~LJdZõG03¡l^z†¨º|à/çÝxÒT€\'õÿ:ª÷‰¶Ø*aÏ‹Píóµn/Œô‡[ßècM5Ãv^ºècr«é‰³}ÚM+{¥½°	Ær¤}—~k{\x00Ê2w3SvŠ`¿8.²±=k#Êæ;š®îÌD–3©|û0ÈÉ”Ïœ…T!Ì\'‡u_ð¼øÕçøü?ÑÈ¬éy1ì³¾¦6E„­Ü´:ÖÂíâ©Q%4)¼oï|˜ß\n•7ÃÈ_àI7k~¨AÅ¤ÝØ*K®ÎþÅ°ÊÂ·Iä˜$è¶]ÀqûQ¥øvö¯£H¸K~à’UÉÎŠL®†Rc™›"0´¹Í6NÌN,‚WK[¥	E•sàOÈR(oãy(ê}¤(3¥ç’‹+€øÃA°Ö‹ÓŽC\'ñÄN¶–ÚX³CÉ»r¥ª­¬€‹¥ÐÏŠæ¯îW\'yÆ¼\\Yé‹†˜Ù¶,xÛ–—Ü‚EcO,Dqg­„6}ÝeóÒ\\ÚÀÑo§×ó`‚~xNÚõ¯ã	ûWä<î76£÷eSÀ¤S^6¸qÃ0Œ8”8ŸPà´Œ\x00W24²¹’6¾C$bKöüªG[¾ E†ÁT<MÊQ¯qŒœH—‰f™uf·6Å³ä€È²lÄ÷ŠçÀ #ÊÆOìþò|óVØ¬–Æf¦ „€ÖR0ý4L\rìâÞ§:zéÊÏ=\nÍúH\r`Ã‘¢ŒA}¸µÅÞž2ÑÉß:!²Æ¶ÒDùFš¾3k*3å=™­Ø~\\ïBlôö2BÃBH²6PÐ#¿‹ÿehYªRçíåkN±ÕH7%Ž[¶ê×\x005[ÿ"÷	Æâ•åh	µïCŸ	V}.5·Pß–ÌñŸCOti)Ø¬f¡«O2²S•YLjæž6u£î›@Ïj¼}pµó;íb-Ü\nG9Îç½«Ušh5C5SçÕá\x00UÑBóÜ¤¶T>¼¶GsL2\'ì/Wæ> ê&lÅi€à+ 	I€þÃ‹I™|ç>]÷J+»*ÿ\rSàpG‘•~b\niPdðYq¡ófoãî!u® vé-àÑ˜Ã®…òk­SºKÉŽi(*‚q4¬X<ßCË½\\˜Sž|µœ¢õI=Ù¹ýÊàâÌukPÏ\'>/ÃÍøútÐW–ª!ãCÆ¹T*©a¾Ìo¬÷R-TÉxxx\x007}ànH	„¡:[R%;Ch\r53dºšâÝï‚Þ8o0ROŒ€\r>¨ß?^9UôY„2Î"ùÚ\\BÐõÜò—Èîª¶lû^\n 7vß˜þþ3•¹ë?›Ü¤Ù~ç¡uN1¦&–ñ¸É}ã}W4åˆÊäñj½7ÛëÒuž0¿âWý¿ÆÃnä“òsaô¶k&¹ÉyÝc°UlûLþÙÜ§¦pÞ¤GM—„¾Åï\r3’C35óä*¾#¹\\*úOKdé‰ÅîØ¸‹pŸ=ÜmËíô•(3p€ò’‚LÊO¹ÎAØÏ#8¥é¯·¶\rÃeÏ€Ü!.ž³ùGâ1gÓ"tÿàö]t˜~=èøÓ¥¯Ìo8“°ÄuJË0{O£’@H5GW\rÜ34ßæùâ%ß‹ŽvÏÏ8™b$ž=7°‚²Äú_•G¬J<š_ÊÉ÷XD6ÔmE•›j)³zjƒDç©¼«^×6ÐfMþ!®ÜŒ\nEKXØTâø¦Fú6¡\né$7€qkÅLè\nYÜ¶	Np/§“‘Ia2ñë<¢ºèå¤aœÞí­@	UunÈ€\rJ°¦(lAˆØqÓ_œC_¥ ¯ÈÇ/ÖªÉä¿ÉDÏH~kúWŠ¸9´æ\'ˆPF]—ò\r–`Ë\'ÚÒ@jN¨ÁØhøåkÑâ~—*bVëP÷—­{¨.ÖÄBìü\r¾”!M¡Ç‚™œ³’­ÜÅZK…Ë÷þÛUr½”»ˆ°PaJØ?-xmbNšú”Xh,Šš½!ÞÊ’M1/-6¼‰´ÙJ‹Þpmˆƒ7vO¢m›Òúÿ¨\x00\x00'.encode('L1'),3,None,[{'id':33}]))
